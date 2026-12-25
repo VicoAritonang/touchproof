@@ -2,7 +2,7 @@ import type { FigureState, ScenePart, Spec } from '../../shared/protocol';
 import { textBox } from '../core/braille';
 import { chartGeometry, type Bar, type Chart, type Diagram, type Figure, type Node, type Part, type Question } from '../core/figure';
 import { autoLabel, chartFrom, networkFrom, tipOf } from '../core/generate';
-import { bbox, blob, boxCenter, boxPoly, centroid, dist, distToPolyline, distToSegment, inside, scalePoly, type Box, type Pt } from '../core/geom';
+import { bbox, blob, boxCenter, boxGap, boxPoly, centroid, dist, distToPolyline, distToSegment, inside, pointBoxGap, scalePoly, type Box, type Pt } from '../core/geom';
 import { cross } from '../core/lint';
 import { codeOf } from '../core/tracing';
 
@@ -216,6 +216,32 @@ export function directions(f: Figure, x: Named, from?: Pt): string {
   const n = x as Node, a = Math.round((Math.atan2(n.at[0] - 100, 100 - n.at[1]) / (2 * Math.PI)) * 12 + 12) % 12 || 12;
   const to = f.links.filter((l) => l.includes(n.id)).map((l) => f.nodes.find((m) => m.id === (l[0] === n.id ? l[1] : l[0]))!.name);
   return dist(n.at, [100, 100]) < 25 ? `The circle ${spell(n.code)} is in the middle. Lines lead from it to ${to.join(', ')}.` : `The circle ${spell(n.code)} is at ${a} o'clock. ${to.length === 1 ? 'One line leads' : `${to.length} lines lead`} from it, to ${to.join(', ')}.`;
+}
+
+/** Where the finger left the line it was following and what lies there, measured on the page. The guide only has to repeat it. */
+export function whereLost(f: Figure, x: Named, path: readonly Pt[]): string | null {
+  const p = x as Part;
+  if (f.family !== 'diagram' || !p.label) return null;
+  const c = boxCenter(textBox(p.code, p.label.at)), tip = p.label.tip, end = path[path.length - 1], off = (q: Pt) => distToSegment(q[0], q[1], c, tip);
+  const mm = (v: number) => (v < 1 ? 'less than 1 mm' : `${Math.round(v)} mm`), edgeAt = (q: Pt) => f.parts.filter((z) => distToPolyline(q, z.poly, true) < 5).sort((a, b) => distToPolyline(q, a.poly, true) - distToPolyline(q, b.poly, true))[0];
+  if (path.length < 2) {
+    const own = textBox(p.code, p.label.at), ring = boxPoly(own);
+    const by = f.parts.flatMap((q) => (q === p || !q.label ? [] : [{ what: `the braille of the label for ${q.name}`, gap: boxGap(own, textBox(q.code, q.label.at)) }]));
+    for (const q of f.parts) by.push({ what: `the edge of the ${q.name}`, gap: Math.min(...ring.map((r) => distToPolyline(r, q.poly, true))) });
+    const n = by.sort((a, b) => a.gap - b.gap)[0];
+    return `The finger could not read the braille of this label, so it never started.${n && n.gap < 6 ? ` The nearest thing to it is ${n.what}, ${mm(n.gap)} away.` : ''}`;
+  }
+  if (off(path[0]) > 8) return `It took another label for ${spell(p.code)}.`;
+  const gone = path.findIndex((q, i) => i > 0 && off(q) > 3);
+  if (gone < 0) { const e = edgeAt(end); return dist(end, tip) > 4 ? `It stayed on the line but stopped ${cm(dist(end, tip))} before the end.${e ? ` The edge of the ${e.name} is right there.` : ''}` : 'It followed the line to its end.'; }
+  const at = path[Math.max(0, gone - 1)], so = `It followed the line for ${cm(dist(c, at))} and then left it.`;
+  const near = f.parts.flatMap((q) => (q === p || !q.label ? [] : [{ q, line: distToSegment(at[0], at[1], boxCenter(textBox(q.code, q.label.at)), q.label.tip), text: pointBoxGap(at, textBox(q.code, q.label.at)), later: distToSegment(end[0], end[1], boxCenter(textBox(q.code, q.label.at)), q.label.tip) }]));
+  const took = near.filter((n) => n.line < 6 && n.later < 4).sort((a, b) => a.line - b.line)[0];
+  if (took) return `${so} The line of the label for ${took.q.name} passes right there, and the finger went on along that one.`;
+  const text = near.filter((n) => n.text < 4).sort((a, b) => a.text - b.text)[0];
+  if (text) return `${so} The braille of the label for ${text.q.name} stands right there.`;
+  const edge = edgeAt(at);
+  return `${so} ${edge ? `The edge of the ${edge.name} is right there.` : 'Nothing else is close to that place.'}`;
 }
 
 /** The names and facts of a figure, short enough to send with every message. */

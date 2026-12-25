@@ -2,13 +2,17 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { TOOLS, toolsFor, type Spec } from '../shared/protocol';
 import { statements } from '../server/facts';
-import { build, directions, edit, find, named, partial, shapeOf, vary } from '../src/agent/figures';
+import { build, directions, edit, find, named, partial, shapeOf, vary, whereLost } from '../src/agent/figures';
 import { nextQuestion, plainQuestions, type Tried } from '../src/agent/stage';
+import { textBox } from '../src/core/braille';
 import { heightMap } from '../src/core/drawing';
-import { compile, type Figure } from '../src/core/figure';
+import { compile, type Diagram, type Figure, type Part } from '../src/core/figure';
+import { sit } from '../src/core/exam';
+import { FINGERS } from '../src/core/finger';
 import { GALLERY } from '../src/core/gallery';
-import { bbox } from '../src/core/geom';
+import { bbox, boxCenter } from '../src/core/geom';
 import { lint } from '../src/core/lint';
+import { READER } from '../src/core/nets';
 
 const SPECS: [string, Spec][] = [
   ['Rainfall', { kind: 'chart', unit: 'mm', bars: [{ name: 'May', value: 40 }, { name: 'June', value: 12.5 }, { name: 'July', value: 3 }] }],
@@ -104,4 +108,26 @@ it('plays back recordings that end and that call real tools only', () => {
   const names = new Set<string>(TOOLS.map((t) => t.name));
   expect(list).toHaveLength(6);
   for (const r of list) { for (const e of r.steps.flat()) if (e.t === 'call') expect(names).toContain(e.name); expect(r.steps.at(-1)!.some((e) => e.t === 'end' && !e.more)).toBe(true); }
+});
+
+describe('why the finger got lost', () => {
+  const volcano = GALLERY.find((g) => g.id === 'volcano')! as Diagram, part = (name: string) => find(volcano, name)! as Part;
+  const start = (p: Part) => boxCenter(textBox(p.code, p.label!.at));
+
+  it('names the label line the finger really went on along', () => {
+    const lost = sit(volcano, READER, FINGERS.novice, 1).marks.find((m) => !m.right && 'target' in m.question && m.question.target === part('rock').id)!;
+    expect(lost.said).toBe('magma chamber');
+    expect(whereLost(volcano, part('rock'), lost.answer.path)).toMatch(/followed the line for .* cm and then left it\. The line of the label for magma chamber/);
+  });
+  it('says so when the finger stops halfway', () => {
+    const p = part('crater'), c = start(p), t = p.label!.tip;
+    expect(whereLost(volcano, p, [c, [(c[0] + t[0]) / 2, (c[1] + t[1]) / 2]])).toMatch(/stayed on the line but stopped/);
+  });
+  it('does not blame anything when the finger arrives', () => {
+    const p = part('crater');
+    expect(whereLost(volcano, p, [start(p), p.label!.tip])).toBe('It followed the line to its end.');
+  });
+  it('names the nearest thing when the label could not be read', () => {
+    expect(whereLost(volcano, part('rock'), [])).toMatch(/could not read the braille/);
+  });
 });

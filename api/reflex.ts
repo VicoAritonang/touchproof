@@ -1,6 +1,6 @@
 import type { CoachMove, Spec, Verdict } from '../shared/protocol.js';
 import { db, known, room } from '../server/db.js';
-import { statements } from '../server/facts.js';
+import { SHAPES, statements } from '../server/facts.js';
 import { guarded } from '../server/http.js';
 import { decide } from '../server/openai.js';
 
@@ -9,6 +9,7 @@ type Body =
   | { kind: 'mark'; figure: string; title: string; part: string; asked: string; answer: string; others: string[]; said: string; learner: string }
   | { kind: 'pointed'; figure: string; part: string; on: string; right: boolean; learner: string }
   | { kind: 'coach'; seen: string }
+  | { kind: 'shape'; title: string; subject: string; parts: string[] }
   | { kind: 'facts'; title: string; spec: Spec };
 const cut = (x: unknown, n: number) => String(x ?? '').slice(0, n);
 
@@ -41,6 +42,12 @@ export const POST = (req: Request) => guarded<Body>(req, async (who, b) => {
         { value: 'easier', description: 'An easier task. They have had several hints and are still far away.' }] },
     ]);
     return { stuck: a.of('stuck').p, move: a.of('move').value as CoachMove, p: a.of('move').p, ms: a.ms };
+  }
+  if (b.kind === 'shape') {
+    const a = await decide(who, 'shape', [{ role: 'user', content: [{ type: 'input_json', data: { title: cut(b.title, 120), subject: cut(b.subject, 200), parts: b.parts.slice(0, 12).map((x) => cut(x, 60)) } }] }], [
+      { type: 'choice', name: 'kind', instructions: 'Which kind of school figure shows how these parts relate in reality?', choices: SHAPES }]);
+    const k = a.of('kind');
+    return { kind: k.value, p: k.p, means: SHAPES.find((s) => s.value === k.value)?.description ?? '', ms: a.ms };
   }
   const list = statements(cut(b.title, 120), b.spec).slice(0, 20).map((x) => cut(x, 200));
   if (!list.length) return { doubts: [], checked: 0, ms: 0 };

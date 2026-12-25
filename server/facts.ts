@@ -1,5 +1,14 @@
 import type { Spec } from '../shared/protocol.js';
 
+/** What each kind of figure can show. The fast model picks one from the subject alone, before anything is drawn. */
+export const SHAPES: { value: Spec['kind']; description: string }[] = [
+  { value: 'chart', description: 'Amounts to compare: heights, temperatures, counts, shares.' },
+  { value: 'network', description: 'Things that lead to, eat, feed or connect to each other: a cycle, a food web, a circuit, a family tree, steps in a process.' },
+  { value: 'rings', description: 'Real parts that lie inside each other like an onion: the layers of a planet, a tree trunk cut across.' },
+  { value: 'layers', description: 'Real parts stacked on top of each other: soil, the atmosphere, an ocean from surface to floor.' },
+  { value: 'scene', description: 'Real parts at different places inside one outline: a cell, an eye, a flower, a machine.' },
+];
+
 /** What a figure says, as plain sentences that can be checked one by one. */
 export function statements(title: string, s: Spec): string[] {
   if (s.kind === 'chart') return s.bars.map((b) => `${title}: ${b.name} is ${b.value} ${s.unit}`.trim());

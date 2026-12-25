@@ -10,7 +10,7 @@ import { pool } from '../ui/pool';
 import { right } from '../ui/report';
 import { tidy } from '../ui/words';
 import { post } from './api';
-import { CannotDraw, build, describe, directions, edit, find, vary, type Edit } from './figures';
+import { CannotDraw, build, describe, directions, edit, find, vary, whereLost, type Edit } from './figures';
 import { go, nextQuestion, plainQuestions, stage, startTour, view, type Ask, type Trial, type Work } from './stage';
 
 type Args = Record<string, unknown>;
@@ -71,6 +71,19 @@ const pc = (v: number) => `${(100 * v).toFixed(1)}%`;
 
 async function facts(title: string, spec: Spec): Promise<{ doubts: { text: string; p: number }[]; checked: number }> {
   try { return await post('reflex', { kind: 'facts', title, spec }); } catch { return { doubts: [], checked: 0 }; }
+}
+
+/** The fast model names the kind of figure that fits the subject. If the draft is clearly another kind, it is not drawn. */
+const objected = new Set<string>();
+async function misfit(title: string, subject: string, spec: Spec): Promise<{ kind: Spec['kind']; means: string } | null> {
+  if (objected.has(title)) return null;
+  const parts = spec.kind === 'chart' ? spec.bars.map((b) => `${b.name}: ${b.value} ${spec.unit}`) : spec.kind === 'network' ? spec.items : spec.kind === 'rings' ? spec.parts_outside_in : spec.kind === 'layers' ? spec.parts_top_down : spec.parts.map((p) => p.name);
+  try {
+    const r = await post<{ kind: Spec['kind']; p: number; means: string }>('reflex', { kind: 'shape', title, subject, parts });
+    if (r.kind === spec.kind || r.p < 0.75) return null;
+    objected.add(title);
+    return r;
+  } catch { return null; }
 }
 
 async function lesson(text: string, student: string, signal: AbortSignal): Promise<Outcome> {
@@ -181,7 +194,7 @@ const RUN: Record<ToolName, (a: Args, signal: AbortSignal) => Promise<Outcome>> 
     if (i < 0) throw new Unable(`No exam question asks about ${x.name}.`);
     await onBench(b); b.set({ spot: [], who: who(a.finger) }); b.watch(i);
     const m = b.marks()![i];
-    return { label: `Played the finger looking for ${x.name}`, output: { question: m.question.text, finger: nameOf(b.get().who), version: b.get().shown === 'last' ? 'repaired' : 'first', right: m.right, the_finger: said(m), way_to_the_part: directions(b.current, x) } };
+    return { label: `Played the finger looking for ${x.name}`, output: { question: m.question.text, finger: nameOf(b.get().who), version: b.get().shown === 'last' ? 'repaired' : 'first', right: m.right, the_finger: said(m), ...(m.right ? { note: 'The finger found it, so this does not explain a failure.', way_to_the_part: directions(b.current, x) } : { why: whereLost(b.current, x, m.answer.path) }) } };
   },
   async test_by_touch(a) {
     const b = await onBench(benchFor(a.figure)); await b.read();
@@ -191,7 +204,7 @@ const RUN: Record<ToolName, (a: Args, signal: AbortSignal) => Promise<Outcome>> 
   },
   async repair(a) {
     const b = await onBench(benchFor(a.figure)), first = await b.read();
-    if (!b.repaired && (['expert', 'novice'] as const).every((w) => right(first[w].marks) === first[w].marks.length)) return { label: `Nothing to repair in ${b.figure.title}`, output: { figure: b.figure.id, now: inWords(first), changes: [], note: 'Both fingers already answered every question on the first version, so nothing was changed.' } };
+    if (!b.repaired && (['expert', 'novice'] as const).every((w) => right(first[w].marks) === first[w].marks.length)) return { label: `Nothing to repair in ${b.figure.title}`, output: { figure: b.figure.id, now: inWords(first), changes: [], note: 'Both fingers already answered every question on the first version, so nothing was changed. Report the numbers, not a judgement such as readable or accessible.' } };
     const last = b.repaired ? b.get().last! : await b.repair();
     b.show('last');
     const f = b.current;
@@ -222,6 +235,8 @@ const RUN: Record<ToolName, (a: Args, signal: AbortSignal) => Promise<Outcome>> 
   },
   async make_figure(a) {
     const spec = a.spec as Spec, old = a.replaces && String(a.replaces).startsWith('made-') ? String(a.replaces) : null;
+    const other = await misfit(String(a.title), String(a.subject), spec);
+    if (other) return { label: `Did not draw it as ${spec.kind}, because ${other.kind} fits the subject`, output: { drawn: false, why: `${spec.kind} does not fit this subject. ${other.kind} does: ${other.means}`, next: `Call make_figure again now with kind ${other.kind}${other.kind === 'network' ? ', arrangement ring if it is a cycle' : ''}.` } };
     const f = build(old ?? newId(String(a.title)), String(a.title), String(a.subject), spec);
     putOnShelf(f, { doubts: [], madeBy: 'guide' });
     const b = await onBench(benchOf(f)), [s, c] = await Promise.all([b.read(), facts(f.title, spec)]);

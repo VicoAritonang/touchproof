@@ -6,43 +6,43 @@
     {
      "t": "reflex",
      "purpose": "understand",
-     "ms": 520,
+     "ms": 685,
      "answers": [
       {
        "name": "job",
        "value": "explain",
-       "p": 0.71,
-       "next": "chat"
+       "p": 0.92,
+       "next": "open"
       },
       {
        "name": "figure",
        "value": "volcano",
-       "p": 0.54,
-       "next": "cell"
+       "p": 0.94,
+       "next": "none"
       },
       {
        "name": "go_to",
        "value": "none",
-       "p": 0.68,
-       "next": "workbench"
+       "p": 0.59,
+       "next": "start"
       },
       {
        "name": "version",
        "value": "keep",
-       "p": 0.97,
+       "p": 0.62,
        "next": "first"
       },
       {
        "name": "finger",
        "value": "beginner",
-       "p": 0.91,
+       "p": 0.95,
        "next": "none"
       },
       {
        "name": "view",
        "value": "keep",
-       "p": 0.91,
-       "next": "flat"
+       "p": 0.8,
+       "next": "solid"
       },
       {
        "name": "only_open",
@@ -58,7 +58,7 @@
       {
        "name": "unsafe",
        "value": "no",
-       "p": 0.01
+       "p": 0
       },
       {
        "name": "steering",
@@ -90,14 +90,14 @@
     {
      "t": "end",
      "more": true,
-     "usd": 0.0001742,
-     "ms": 993
+     "usd": 0.00017140000000000002,
+     "ms": 794
     }
    ],
    [
     {
      "t": "call",
-     "id": "call_R80KS534F2MXza6IVJwsxW1g",
+     "id": "call_YFBaWAPlValocA591QRLDOWI",
      "name": "watch_finger",
      "args": {
       "figure": "volcano",
@@ -107,55 +107,44 @@
      "by": "guide"
     },
     {
-     "t": "call",
-     "id": "call_T1BRupOXk0KRzwMYhgOrljk8",
-     "name": "watch_finger",
-     "args": {
-      "figure": "volcano",
-      "part": "side vent",
-      "finger": "beginner"
-     },
-     "by": "guide"
-    },
-    {
      "t": "end",
      "more": true,
-     "usd": 0.0003273,
-     "ms": 3022
+     "usd": 0.00030735,
+     "ms": 1939
     }
    ],
    [
     {
      "t": "text",
-     "d": "The beginner finger failed when trying to find \"rock\" because it ended up on the \"magma chamber\" instead. The finger was supposed to follow a line that runs down and to the right from the label, but it misaligned.\n\nFor \"side vent,\" the finger correctly found it, but it had to cross over the \"rock\" to do so. This indicates some confusion in the layout."
+     "d": "The beginner failed on the volcano because when instructed to put their finger on the rock, it ended up on the magma chamber instead. This happened because the finger followed the line for 3 cm and then left it, getting distracted by the label line for the magma chamber, which passed right there."
     },
     {
      "t": "reflex",
      "purpose": "check",
-     "ms": 851,
+     "ms": 2425,
      "answers": [
       {
        "name": "unsupported",
        "value": "no",
-       "p": 0.3
+       "p": 0.01
       },
       {
        "name": "overclaims",
        "value": "no",
-       "p": 0.02
+       "p": 0
       },
       {
        "name": "answers",
        "value": "yes",
-       "p": 0.97
+       "p": 0.99
       }
      ]
     },
     {
      "t": "end",
      "more": false,
-     "usd": 0.00035580000000000003,
-     "ms": 3879
+     "usd": 0.00030865,
+     "ms": 5022
     }
    ]
   ],
@@ -168,42 +157,42 @@
     {
      "t": "reflex",
      "purpose": "understand",
-     "ms": 773,
+     "ms": 397,
      "answers": [
       {
        "name": "job",
        "value": "make",
-       "p": 0.93,
+       "p": 0.88,
        "next": "test"
       },
       {
        "name": "figure",
        "value": "none",
-       "p": 0.96,
-       "next": "cell"
+       "p": 0.93,
+       "next": "this"
       },
       {
        "name": "go_to",
        "value": "none",
-       "p": 0.58,
-       "next": "workbench"
+       "p": 0.6,
+       "next": "start"
       },
       {
        "name": "version",
        "value": "keep",
-       "p": 0.97,
+       "p": 0.91,
        "next": "first"
       },
       {
        "name": "finger",
        "value": "none",
-       "p": 0.83,
+       "p": 0.64,
        "next": "practised"
       },
       {
        "name": "view",
        "value": "keep",
-       "p": 0.96,
+       "p": 0.91,
        "next": "flat"
       },
       {
@@ -214,8 +203,8 @@
       {
        "name": "language",
        "value": "english",
-       "p": 1,
-       "next": "indonesian"
+       "p": 0.97,
+       "next": "other"
       },
       {
        "name": "unsafe",
@@ -231,36 +220,36 @@
     },
     {
      "t": "call",
-     "id": "call_nJuJdWXuzeVqDHgvFDG0gSn0",
+     "id": "call_NV6yYwRKdU9Nn5kZIzdH3xYX",
      "name": "make_figure",
      "args": {
       "title": "Water Cycle",
-      "subject": "The process of water cycling through the environment",
+      "subject": "The water cycle",
       "spec": {
        "kind": "network",
        "arrangement": "ring",
        "items": [
-        "Evaporation",
-        "Condensation",
-        "Precipitation",
-        "Collection"
+        "evaporation",
+        "condensation",
+        "precipitation",
+        "collection"
        ],
        "links": [
         {
-         "from": "Evaporation",
-         "to": "Condensation"
+         "from": "evaporation",
+         "to": "condensation"
         },
         {
-         "from": "Condensation",
-         "to": "Precipitation"
+         "from": "condensation",
+         "to": "precipitation"
         },
         {
-         "from": "Precipitation",
-         "to": "Collection"
+         "from": "precipitation",
+         "to": "collection"
         },
         {
-         "from": "Collection",
-         "to": "Evaporation"
+         "from": "collection",
+         "to": "evaporation"
         }
        ]
       },
@@ -271,14 +260,14 @@
     {
      "t": "end",
      "more": true,
-     "usd": 0.00055125,
-     "ms": 5272
+     "usd": 0.0005417,
+     "ms": 4352
     }
    ],
    [
     {
      "t": "call",
-     "id": "call_G2iIGGpgAsl0NWxiyIS47yGB",
+     "id": "call_4NRV5jdXe8h7u2qLGGshjuzY",
      "name": "repair",
      "args": {
       "figure": "made-water-cycle"
@@ -288,19 +277,19 @@
     {
      "t": "end",
      "more": true,
-     "usd": 0.000219,
-     "ms": 2517
+     "usd": 0.0003585,
+     "ms": 1802
     }
    ],
    [
     {
      "t": "text",
-     "d": "I created a figure of the water cycle as a network. The practised finger could read all parts, scoring 4 out of 4, and the beginner finger also scored 4 out of 4. No changes were needed, as everything was already accessible."
+     "d": "I created a figure of the water cycle as a network. The practised finger answered 4 of 4 questions, and the beginner also answered 4 of 4. No changes were needed since both fingers could read it completely."
     },
     {
      "t": "reflex",
      "purpose": "check",
-     "ms": 749,
+     "ms": 2453,
      "answers": [
       {
        "name": "unsupported",
@@ -322,8 +311,8 @@
     {
      "t": "end",
      "more": false,
-     "usd": 0.0003785,
-     "ms": 27884
+     "usd": 0.00034524999999999996,
+     "ms": 5639
     }
    ]
   ],
@@ -334,7 +323,7 @@
     "answer": {
      "doubts": [],
      "checked": 4,
-     "ms": 282
+     "ms": 299
     }
    }
   ]

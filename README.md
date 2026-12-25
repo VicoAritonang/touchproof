@@ -92,7 +92,7 @@ Three layers share the work, and each may only claim what it can know.
 | Layer | What runs it | What it decides |
 |---|---|---|
 | **Finger** | Our own touch networks, in the browser | What can be read by touch. Nothing else in the system may say so |
-| **Reflex** | OpenAI's decision model, usually 0.6 seconds per answer | What a message is about, whether a page can simply be opened, whether a reply matches the page, whether a student's answer is right, when a searching finger needs a hint, whether a drawn fact is doubtful |
+| **Reflex** | OpenAI's decision model, usually 0.6 seconds per answer | What a message is about, whether a page can simply be opened, whether a reply matches the page, whether a student's answer is right, when a searching finger needs a hint, which kind of figure fits a subject, whether a drawn fact is doubtful |
 | **Talker** | GPT-4o mini | Plans, calls tools, explains, drafts figures and lessons |
 
 ```mermaid
@@ -112,6 +112,8 @@ sequenceDiagram
 
 - **The tools run in the browser.** The server does one model step per request and never sees the page itself, only a short description of its state. A figure drawn by the guide goes through the same exam as every other figure.
 - **It cannot sign.** No tool can approve, print or send. Asked to, it brings up the panel where a person checks and signs.
+- **A page can be easy to read and still be wrong.** Once GPT-4o mini drew the water cycle as rings inside each other, and the finger answered every question about it. Now the decision model names the kind of figure that fits a subject, and a draft of another kind is not drawn.
+- **It explains what was measured.** When the finger gets lost, the page works out where it left its line and what lies there. The guide only puts that into words.
 - **It is not trusted.** Replies are compared with the page before they count as finished, and rewritten if they state something nobody measured. Facts in a figure it drew are checked one by one, and doubtful ones are listed next to the signature.
 - **Under every reply** is what the fast model decided, how sure it was, how long it took and what it cost.
 - **Without a key** the guide plays six real conversations we recorded. The page still does the work live.
