@@ -1,0 +1,39 @@
+{
+  "name": "touchproof",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Tactile diagrams, tested by an AI that can only touch.",
+  "license": "MIT",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit",
+    "calibrate": "tsx bench/calibrate.ts 0.05",
+    "data": "tsx train/data.ts val 60 6000 3000000 && tsx train/data.ts reader 900 110000 1000000 && tsx train/data.ts examiner 900 110000 2000000",
+    "train": "tsx train/train.ts reader 1 36 7 && tsx train/train.ts examiner 2 36 7",
+    "limits": "tsx bench/limits.ts",
+    "humans": "tsx bench/humans.ts",
+    "bench": "tsx bench/run.ts test 12"
+  },
+  "dependencies": {
+    "@fontsource-variable/atkinson-hyperlegible-next": "^5.3.1",
+    "@fontsource/atkinson-hyperlegible-mono": "^5.3.1",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "three": "^0.188.0"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@types/three": "^0.188.0",
+    "@vitejs/plugin-react": "^6.4.0",
+    "tsx": "^4.23.16",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.6",
+    "vitest": "^5.1.2"
+  }
+}

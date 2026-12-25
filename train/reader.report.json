@@ -1,0 +1,16 @@
+{
+ "parameters": 37525,
+ "minutes": 36,
+ "pages": 900,
+ "brailleCells": 110000,
+ "unseenCellsRight": 0.9786666666666667,
+ "overlapWithTruth": {
+  "blank": 0.9827649097209556,
+  "strong": 0.8866662095044034,
+  "thin": 0.6072825024437928,
+  "dots": 0.8041400576419367,
+  "stripes": 0.7409438921266142,
+  "diagonal": 0.8114367550052077,
+  "braille": 0.4767719500665032
+ }
+}

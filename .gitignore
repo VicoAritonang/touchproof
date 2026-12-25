@@ -1,0 +1,9 @@
+node_modules/
+dist/
+train/data/
+*.log
+.DS_Store
+.env
+.env.*
+_tim/
+bench/out
