@@ -2,7 +2,7 @@
 
 **Before a diagram reaches a blind student, an AI that can only touch sits the exam.**
 
-**[Try it at touchproof.vercel.app](https://touchproof.vercel.app)**
+**[Try it at touchproof.vercel.app](https://touchproof.vercel.app)** or **[watch the film, 3 minutes](https://youtu.be/PFkQgi2gqns)**
 
 ![The opening page. A black square turns over in triangles and shows the cell diagram that was hidden under it](docs/start.jpg)
 
