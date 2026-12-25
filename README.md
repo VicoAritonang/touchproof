@@ -2,6 +2,8 @@
 
 **Before a diagram reaches a blind student, an AI that can only touch sits the exam.**
 
+**[Try it at touchproof.vercel.app](https://touchproof.vercel.app)**
+
 ![The opening page. A black square turns over in triangles and shows the cell diagram that was hidden under it](docs/start.jpg)
 
 Science is taught through diagrams. A blind student gets them as tactile graphics: raised lines, textures and braille. Software can now produce such a graphic in seconds, and it will look clean to the sighted person who made it. Fingers are far less sharp than eyes. A label 1.5 mm from a line, two lines that cross, a texture under a lead line: each is easy to see and easy to lose by touch.
