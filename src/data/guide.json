@@ -1,0 +1,65 @@
+{
+ "check": {
+  "caught": [
+   5,
+   5
+  ],
+  "false_alarms": [
+   0,
+   7
+  ]
+ },
+ "set": "test",
+ "messages": 30,
+ "fast": {
+  "job": [
+   24,
+   28
+  ],
+  "figure": [
+   26,
+   28
+  ],
+  "finger": [
+   30,
+   30
+  ],
+  "opens_alone": [
+   26,
+   30
+  ],
+  "flags": [
+   30,
+   30
+  ],
+  "median_ms": 605,
+  "p90_ms": 1595,
+  "usd_per_message": 0.00017277000000000001
+ },
+ "chat": {
+  "model": "gpt-4o-mini",
+  "job": [
+   26,
+   28
+  ],
+  "figure": [
+   26,
+   28
+  ],
+  "finger": [
+   15,
+   30
+  ],
+  "opens_alone": [
+   27,
+   30
+  ],
+  "flags": [
+   29,
+   30
+  ],
+  "median_ms": 1299,
+  "p90_ms": 1638,
+  "usd_per_message": 0.000134795
+ }
+}

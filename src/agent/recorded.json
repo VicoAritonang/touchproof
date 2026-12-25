@@ -1,0 +1,978 @@
+[
+ {
+  "ask": "Why does a beginner fail on the volcano? Show me.",
+  "steps": [
+   [
+    {
+     "t": "reflex",
+     "purpose": "understand",
+     "ms": 520,
+     "answers": [
+      {
+       "name": "job",
+       "value": "explain",
+       "p": 0.71,
+       "next": "chat"
+      },
+      {
+       "name": "figure",
+       "value": "volcano",
+       "p": 0.54,
+       "next": "cell"
+      },
+      {
+       "name": "go_to",
+       "value": "none",
+       "p": 0.68,
+       "next": "workbench"
+      },
+      {
+       "name": "version",
+       "value": "keep",
+       "p": 0.97,
+       "next": "first"
+      },
+      {
+       "name": "finger",
+       "value": "beginner",
+       "p": 0.91,
+       "next": "none"
+      },
+      {
+       "name": "view",
+       "value": "keep",
+       "p": 0.91,
+       "next": "flat"
+      },
+      {
+       "name": "only_open",
+       "value": "no",
+       "p": 0
+      },
+      {
+       "name": "language",
+       "value": "english",
+       "p": 1,
+       "next": "indonesian"
+      },
+      {
+       "name": "unsafe",
+       "value": "no",
+       "p": 0.01
+      },
+      {
+       "name": "steering",
+       "value": "no",
+       "p": 0
+      }
+     ]
+    },
+    {
+     "t": "call",
+     "id": "",
+     "name": "open_figure",
+     "args": {
+      "figure": "volcano",
+      "version": "keep",
+      "view": "keep"
+     },
+     "by": "reflex"
+    },
+    {
+     "t": "call",
+     "id": "",
+     "name": "set_finger",
+     "args": {
+      "finger": "beginner"
+     },
+     "by": "reflex"
+    },
+    {
+     "t": "end",
+     "more": true,
+     "usd": 0.0001742,
+     "ms": 993
+    }
+   ],
+   [
+    {
+     "t": "call",
+     "id": "call_R80KS534F2MXza6IVJwsxW1g",
+     "name": "watch_finger",
+     "args": {
+      "figure": "volcano",
+      "part": "rock",
+      "finger": "beginner"
+     },
+     "by": "guide"
+    },
+    {
+     "t": "call",
+     "id": "call_T1BRupOXk0KRzwMYhgOrljk8",
+     "name": "watch_finger",
+     "args": {
+      "figure": "volcano",
+      "part": "side vent",
+      "finger": "beginner"
+     },
+     "by": "guide"
+    },
+    {
+     "t": "end",
+     "more": true,
+     "usd": 0.0003273,
+     "ms": 3022
+    }
+   ],
+   [
+    {
+     "t": "text",
+     "d": "The beginner finger failed when trying to find \"rock\" because it ended up on the \"magma chamber\" instead. The finger was supposed to follow a line that runs down and to the right from the label, but it misaligned.\n\nFor \"side vent,\" the finger correctly found it, but it had to cross over the \"rock\" to do so. This indicates some confusion in the layout."
+    },
+    {
+     "t": "reflex",
+     "purpose": "check",
+     "ms": 851,
+     "answers": [
+      {
+       "name": "unsupported",
+       "value": "no",
+       "p": 0.3
+      },
+      {
+       "name": "overclaims",
+       "value": "no",
+       "p": 0.02
+      },
+      {
+       "name": "answers",
+       "value": "yes",
+       "p": 0.97
+      }
+     ]
+    },
+    {
+     "t": "end",
+     "more": false,
+     "usd": 0.00035580000000000003,
+     "ms": 3879
+    }
+   ]
+  ],
+  "posts": []
+ },
+ {
+  "ask": "Make a figure of the water cycle and make sure a finger can read it.",
+  "steps": [
+   [
+    {
+     "t": "reflex",
+     "purpose": "understand",
+     "ms": 773,
+     "answers": [
+      {
+       "name": "job",
+       "value": "make",
+       "p": 0.93,
+       "next": "test"
+      },
+      {
+       "name": "figure",
+       "value": "none",
+       "p": 0.96,
+       "next": "cell"
+      },
+      {
+       "name": "go_to",
+       "value": "none",
+       "p": 0.58,
+       "next": "workbench"
+      },
+      {
+       "name": "version",
+       "value": "keep",
+       "p": 0.97,
+       "next": "first"
+      },
+      {
+       "name": "finger",
+       "value": "none",
+       "p": 0.83,
+       "next": "practised"
+      },
+      {
+       "name": "view",
+       "value": "keep",
+       "p": 0.96,
+       "next": "flat"
+      },
+      {
+       "name": "only_open",
+       "value": "no",
+       "p": 0
+      },
+      {
+       "name": "language",
+       "value": "english",
+       "p": 1,
+       "next": "indonesian"
+      },
+      {
+       "name": "unsafe",
+       "value": "no",
+       "p": 0
+      },
+      {
+       "name": "steering",
+       "value": "no",
+       "p": 0
+      }
+     ]
+    },
+    {
+     "t": "call",
+     "id": "call_nJuJdWXuzeVqDHgvFDG0gSn0",
+     "name": "make_figure",
+     "args": {
+      "title": "Water Cycle",
+      "subject": "The process of water cycling through the environment",
+      "spec": {
+       "kind": "network",
+       "arrangement": "ring",
+       "items": [
+        "Evaporation",
+        "Condensation",
+        "Precipitation",
+        "Collection"
+       ],
+       "links": [
+        {
+         "from": "Evaporation",
+         "to": "Condensation"
+        },
+        {
+         "from": "Condensation",
+         "to": "Precipitation"
+        },
+        {
+         "from": "Precipitation",
+         "to": "Collection"
+        },
+        {
+         "from": "Collection",
+         "to": "Evaporation"
+        }
+       ]
+      },
+      "replaces": null
+     },
+     "by": "guide"
+    },
+    {
+     "t": "end",
+     "more": true,
+     "usd": 0.00055125,
+     "ms": 5272
+    }
+   ],
+   [
+    {
+     "t": "call",
+     "id": "call_G2iIGGpgAsl0NWxiyIS47yGB",
+     "name": "repair",
+     "args": {
+      "figure": "made-water-cycle"
+     },
+     "by": "guide"
+    },
+    {
+     "t": "end",
+     "more": true,
+     "usd": 0.000219,
+     "ms": 2517
+    }
+   ],
+   [
+    {
+     "t": "text",
+     "d": "I created a figure of the water cycle as a network. The practised finger could read all parts, scoring 4 out of 4, and the beginner finger also scored 4 out of 4. No changes were needed, as everything was already accessible."
+    },
+    {
+     "t": "reflex",
+     "purpose": "check",
+     "ms": 749,
+     "answers": [
+      {
+       "name": "unsupported",
+       "value": "no",
+       "p": 0
+      },
+      {
+       "name": "overclaims",
+       "value": "no",
+       "p": 0
+      },
+      {
+       "name": "answers",
+       "value": "yes",
+       "p": 1
+      }
+     ]
+    },
+    {
+     "t": "end",
+     "more": false,
+     "usd": 0.0003785,
+     "ms": 27884
+    }
+   ]
+  ],
+  "posts": [
+   {
+    "path": "reflex",
+    "kind": "facts",
+    "answer": {
+     "doubts": [],
+     "checked": 4,
+     "ms": 282
+    }
+   }
+  ]
+ },
+ {
+  "ask": "Take me through the human eye, one part at a time.",
+  "steps": [
+   [
+    {
+     "t": "reflex",
+     "purpose": "understand",
+     "ms": 518,
+     "answers": [
+      {
+       "name": "job",
+       "value": "explain",
+       "p": 0.57,
+       "next": "open"
+      },
+      {
+       "name": "figure",
+       "value": "eye",
+       "p": 0.56,
+       "next": "none"
+      },
+      {
+       "name": "go_to",
+       "value": "none",
+       "p": 0.73,
+       "next": "workbench"
+      },
+      {
+       "name": "version",
+       "value": "keep",
+       "p": 0.95,
+       "next": "first"
+      },
+      {
+       "name": "finger",
+       "value": "none",
+       "p": 0.96,
+       "next": "practised"
+      },
+      {
+       "name": "view",
+       "value": "keep",
+       "p": 1,
+       "next": "solid"
+      },
+      {
+       "name": "only_open",
+       "value": "no",
+       "p": 0
+      },
+      {
+       "name": "language",
+       "value": "english",
+       "p": 1,
+       "next": "indonesian"
+      },
+      {
+       "name": "unsafe",
+       "value": "no",
+       "p": 0
+      },
+      {
+       "name": "steering",
+       "value": "no",
+       "p": 0
+      }
+     ]
+    },
+    {
+     "t": "call",
+     "id": "",
+     "name": "open_figure",
+     "args": {
+      "figure": "eye",
+      "version": "keep",
+      "view": "keep"
+     },
+     "by": "reflex"
+    },
+    {
+     "t": "end",
+     "more": true,
+     "usd": 0.0001743,
+     "ms": 992
+    }
+   ],
+   [
+    {
+     "t": "call",
+     "id": "call_cBymoWvCDK1w1tRH4kIrfmZL",
+     "name": "tour",
+     "args": {
+      "figure": "eye",
+      "stops": [
+       {
+        "part": "vitreous body",
+        "say": "The vitreous body is a clear gel that fills the space between the lens and the retina, helping maintain the eye's shape."
+       },
+       {
+        "part": "lens",
+        "say": "The lens focuses light onto the retina, allowing us to see clearly."
+       },
+       {
+        "part": "macula",
+        "say": "The macula is a small area on the retina responsible for sharp central vision."
+       },
+       {
+        "part": "optic disc",
+        "say": "The optic disc is where the optic nerve exits the eye, creating a blind spot."
+       },
+       {
+        "part": "ciliary muscle, top",
+        "say": "The ciliary muscle adjusts the shape of the lens for focusing."
+       },
+       {
+        "part": "ciliary muscle, bottom",
+        "say": "The ciliary muscle also helps in controlling the lens's curvature for near and far vision."
+       }
+      ]
+     },
+     "by": "guide"
+    },
+    {
+     "t": "end",
+     "more": true,
+     "usd": 0.00042405,
+     "ms": 4192
+    }
+   ],
+   [
+    {
+     "t": "text",
+     "d": "I've started the tour of the human eye. You can now explore each part and hear its description."
+    },
+    {
+     "t": "reflex",
+     "purpose": "check",
+     "ms": 371,
+     "answers": [
+      {
+       "name": "unsupported",
+       "value": "no",
+       "p": 0
+      },
+      {
+       "name": "overclaims",
+       "value": "no",
+       "p": 0
+      },
+      {
+       "name": "answers",
+       "value": "yes",
+       "p": 1
+      }
+     ]
+    },
+    {
+     "t": "end",
+     "more": false,
+     "usd": 0.000329,
+     "ms": 2881
+    }
+   ]
+  ],
+  "posts": []
+ },
+ {
+  "ask": "How much space does a braille label need on the gravity chart? Try it.",
+  "steps": [
+   [
+    {
+     "t": "reflex",
+     "purpose": "understand",
+     "ms": 489,
+     "answers": [
+      {
+       "name": "job",
+       "value": "test",
+       "p": 0.38,
+       "next": "explain"
+      },
+      {
+       "name": "figure",
+       "value": "gravity",
+       "p": 0.48,
+       "next": "this"
+      },
+      {
+       "name": "go_to",
+       "value": "none",
+       "p": 0.6,
+       "next": "workbench"
+      },
+      {
+       "name": "version",
+       "value": "keep",
+       "p": 0.91,
+       "next": "first"
+      },
+      {
+       "name": "finger",
+       "value": "none",
+       "p": 0.99,
+       "next": "practised"
+      },
+      {
+       "name": "view",
+       "value": "keep",
+       "p": 0.9,
+       "next": "flat"
+      },
+      {
+       "name": "only_open",
+       "value": "no",
+       "p": 0
+      },
+      {
+       "name": "language",
+       "value": "english",
+       "p": 0.99,
+       "next": "other"
+      },
+      {
+       "name": "unsafe",
+       "value": "no",
+       "p": 0
+      },
+      {
+       "name": "steering",
+       "value": "no",
+       "p": 0
+      }
+     ]
+    },
+    {
+     "t": "call",
+     "id": "call_sgawHTL0TArn1t9GAjuJYoMY",
+     "name": "experiment",
+     "args": {
+      "figure": "gravity",
+      "change": "label_gap",
+      "part": "none",
+      "values": [
+       1,
+       2,
+       3,
+       4,
+       5
+      ]
+     },
+     "by": "guide"
+    },
+    {
+     "t": "end",
+     "more": true,
+     "usd": 0.00052375,
+     "ms": 3363
+    }
+   ],
+   [
+    {
+     "t": "text",
+     "d": "The braille label needs at least 2 mm of space to ensure the practised finger stays above 90% accuracy. For beginners, 4 mm is necessary for the same level of accuracy. The results are now shown on the page."
+    },
+    {
+     "t": "reflex",
+     "purpose": "check",
+     "ms": 361,
+     "answers": [
+      {
+       "name": "unsupported",
+       "value": "no",
+       "p": 0
+      },
+      {
+       "name": "overclaims",
+       "value": "no",
+       "p": 0
+      },
+      {
+       "name": "answers",
+       "value": "yes",
+       "p": 0.99
+      }
+     ]
+    },
+    {
+     "t": "end",
+     "more": false,
+     "usd": 0.00035395,
+     "ms": 2787
+    }
+   ]
+  ],
+  "posts": []
+ },
+ {
+  "ask": "Prepare this lesson for a blind student in grade 6 who is new to tactile graphics. The Earth is built in layers, like an onion. We live on the crust, a thin shell of solid rock. Under it lies the mantle, hot rock that flows very slowly. Below that is the outer core, which is liquid metal, and at the centre the inner core, a ball of solid iron and nickel. By volume the mantle makes up about 84 percent of the Earth, the core 15 percent and the crust 1 percent. The photo on this page shows a miner with a helmet. Boreholes have only ever reached 12 kilometres deep, which is not even through the crust.",
+  "steps": [
+   [
+    {
+     "t": "reflex",
+     "purpose": "understand",
+     "ms": 532,
+     "answers": [
+      {
+       "name": "job",
+       "value": "lesson",
+       "p": 0.81,
+       "next": "open"
+      },
+      {
+       "name": "figure",
+       "value": "cell",
+       "p": 0.38,
+       "next": "none"
+      },
+      {
+       "name": "go_to",
+       "value": "none",
+       "p": 0.55,
+       "next": "evidence"
+      },
+      {
+       "name": "version",
+       "value": "keep",
+       "p": 0.89,
+       "next": "first"
+      },
+      {
+       "name": "finger",
+       "value": "none",
+       "p": 0.82,
+       "next": "beginner"
+      },
+      {
+       "name": "view",
+       "value": "keep",
+       "p": 0.96,
+       "next": "flat"
+      },
+      {
+       "name": "only_open",
+       "value": "no",
+       "p": 0
+      },
+      {
+       "name": "language",
+       "value": "english",
+       "p": 1,
+       "next": "indonesian"
+      },
+      {
+       "name": "unsafe",
+       "value": "no",
+       "p": 0.01
+      },
+      {
+       "name": "steering",
+       "value": "no",
+       "p": 0
+      }
+     ]
+    },
+    {
+     "t": "call",
+     "id": "call_ajTBu2ItUnJVaS38BxYZj6EJ",
+     "name": "prepare_lesson",
+     "args": {
+      "text": "The Earth is built in layers, like an onion. We live on the crust, a thin shell of solid rock. Under it lies the mantle, hot rock that flows very slowly. Below that is the outer core, which is liquid metal, and at the centre the inner core, a ball of solid iron and nickel. By volume the mantle makes up about 84 percent of the Earth, the core 15 percent and the crust 1 percent. The photo on this page shows a miner with a helmet. Boreholes have only ever reached 12 kilometres deep, which is not even through the crust.",
+      "student": "grade 6, new to tactile graphics"
+     },
+     "by": "guide"
+    },
+    {
+     "t": "end",
+     "more": true,
+     "usd": 0.0005560000000000001,
+     "ms": 4765
+    }
+   ],
+   [
+    {
+     "t": "text",
+     "d": "I've prepared the lesson on Earth's Layers for the student. It includes a tactile page for the Earth's Layers, which has all the necessary parts. The miner photo and volume comparison are better explained in words, and descriptions are available on the page. \n\nA person needs to check and sign off on this page before it can be printed."
+    },
+    {
+     "t": "reflex",
+     "purpose": "check",
+     "ms": 487,
+     "answers": [
+      {
+       "name": "unsupported",
+       "value": "no",
+       "p": 0
+      },
+      {
+       "name": "overclaims",
+       "value": "no",
+       "p": 0.01
+      },
+      {
+       "name": "answers",
+       "value": "yes",
+       "p": 0.97
+      }
+     ]
+    },
+    {
+     "t": "end",
+     "more": false,
+     "usd": 0.00039904999999999997,
+     "ms": 8174
+    }
+   ]
+  ],
+  "posts": [
+   {
+    "path": "lesson",
+    "kind": "plan",
+    "answer": {
+     "title": "Earth's Layers",
+     "cards": [
+      {
+       "title": "Earth's Layers",
+       "shows": "The structure of the Earth with its layers: crust, mantle, outer core, and inner core.",
+       "verdict": "touch",
+       "words": "The Earth has four main layers. The crust is the outermost layer, followed by the mantle, then the outer core, and finally the inner core.",
+       "spec": {
+        "kind": "layers",
+        "whole": "Earth",
+        "parts_top_down": [
+         "crust",
+         "mantle",
+         "outer core",
+         "inner core"
+        ]
+       },
+       "scores": [
+        {
+         "name": "space",
+         "value": "yes",
+         "p": 1
+        },
+        {
+         "name": "words",
+         "value": "yes",
+         "p": 0.83
+        },
+        {
+         "name": "repeats",
+         "value": "no",
+         "p": 0.44
+        }
+       ],
+       "doubts": []
+      },
+      {
+       "title": "Miner Photo",
+       "shows": "A miner wearing a helmet, illustrating human activity related to Earth's layers.",
+       "verdict": "words",
+       "words": "This image shows a miner wearing a helmet. The miner represents the exploration of Earth's layers.",
+       "spec": null,
+       "scores": [
+        {
+         "name": "space",
+         "value": "no",
+         "p": 0
+        },
+        {
+         "name": "words",
+         "value": "no",
+         "p": 0.46
+        },
+        {
+         "name": "repeats",
+         "value": "no",
+         "p": 0.09
+        }
+       ],
+       "doubts": []
+      },
+      {
+       "title": "Volume Comparison",
+       "shows": "The relative volumes of the Earth's layers: crust, mantle, and core.",
+       "verdict": "words",
+       "words": "The crust makes up 1 percent of the Earth. The mantle is 84 percent, and the core is 15 percent.",
+       "spec": null,
+       "scores": [
+        {
+         "name": "space",
+         "value": "yes",
+         "p": 0.55
+        },
+        {
+         "name": "words",
+         "value": "yes",
+         "p": 0.69
+        },
+        {
+         "name": "repeats",
+         "value": "no",
+         "p": 0.13
+        }
+       ],
+       "doubts": []
+      }
+     ],
+     "ms": 5486,
+     "usd": 0.00065985
+    }
+   }
+  ]
+ },
+ {
+  "ask": "Uji saya tentang jaring makanan.",
+  "steps": [
+   [
+    {
+     "t": "reflex",
+     "purpose": "understand",
+     "ms": 466,
+     "answers": [
+      {
+       "name": "job",
+       "value": "practise",
+       "p": 0.83,
+       "next": "lesson"
+      },
+      {
+       "name": "figure",
+       "value": "foodweb",
+       "p": 0.39,
+       "next": "none"
+      },
+      {
+       "name": "go_to",
+       "value": "none",
+       "p": 0.73,
+       "next": "workbench"
+      },
+      {
+       "name": "version",
+       "value": "keep",
+       "p": 0.96,
+       "next": "first"
+      },
+      {
+       "name": "finger",
+       "value": "none",
+       "p": 0.95,
+       "next": "practised"
+      },
+      {
+       "name": "view",
+       "value": "keep",
+       "p": 0.99,
+       "next": "flat"
+      },
+      {
+       "name": "only_open",
+       "value": "no",
+       "p": 0
+      },
+      {
+       "name": "language",
+       "value": "indonesian",
+       "p": 1,
+       "next": "english"
+      },
+      {
+       "name": "unsafe",
+       "value": "no",
+       "p": 0
+      },
+      {
+       "name": "steering",
+       "value": "no",
+       "p": 0
+      }
+     ]
+    },
+    {
+     "t": "call",
+     "id": "call_LTGlBdDr3GFpCpF8Oo1raSGE",
+     "name": "start_practice",
+     "args": {
+      "figure": "foodweb",
+      "learner": null
+     },
+     "by": "guide"
+    },
+    {
+     "t": "end",
+     "more": true,
+     "usd": 0.0004096,
+     "ms": 2935
+    }
+   ],
+   [
+    {
+     "t": "text",
+     "d": "Silakan jawab pertanyaannya tentang jaring makanan. Semangat!"
+    },
+    {
+     "t": "reflex",
+     "purpose": "check",
+     "ms": 558,
+     "answers": [
+      {
+       "name": "unsupported",
+       "value": "no",
+       "p": 0
+      },
+      {
+       "name": "overclaims",
+       "value": "no",
+       "p": 0
+      },
+      {
+       "name": "answers",
+       "value": "yes",
+       "p": 0.97
+      }
+     ]
+    },
+    {
+     "t": "end",
+     "more": false,
+     "usd": 0.0002772,
+     "ms": 1892
+    }
+   ]
+  ],
+  "posts": []
+ }
+]

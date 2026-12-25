@@ -5,9 +5,14 @@ import { FINGERS, blur, pressure } from '../core/finger';
 import { compile, type Figure } from '../core/figure';
 import { heightMap } from '../core/drawing';
 import { pointBoxGap, type Pt } from '../core/geom';
-import { paint, relief } from './render';
+import { NIGHT, Poly, reliefFace } from './Poly';
+import type { PolySheet } from './triangles';
 import { TouchSound } from './sound';
 import { useSitting } from './useFelt';
+import { useCoach } from '../agent/coach';
+import { stage } from '../agent/stage';
+import { guide } from '../agent/guide';
+import { useStore } from './bench';
 
 const PAD = 6.5; // fingertip contact radius on screen, mm
 
@@ -22,18 +27,18 @@ export function Blindfold({ figure, onAnswer }: { figure: Figure; onAnswer?: (ri
   const [done, setDone] = useState<{ right: boolean; said: string; at: Pt } | null>(null);
   const [sound, setSound] = useState(false);
   const [heard, setHeard] = useState('');
-  const pad = useRef<HTMLCanvasElement>(null), page = useRef<HTMLCanvasElement>(null);
+  const pad = useRef<HTMLCanvasElement>(null), sheet = useRef<PolySheet>(null);
   const audio = useRef<TouchSound>(null);
   const finger = useRef<Pt>([100, 100]);
   const sitting = useSitting(figure);
   const skin = useMemo(() => blur(heightMap(compile(figure)), FINGERS.expert.sigma), [figure]);
 
   useEffect(() => { setDone(null); setQi(2); }, [figure]);
-  useEffect(() => { if (page.current) paint(page.current, relief(figure)); }, [figure]);
   useEffect(() => { audio.current = new TouchSound(); return () => audio.current?.stop(); }, []);
 
   const feel = useCallback((p: Pt) => {
     finger.current = p;
+    sheet.current?.touch(p);
     const c = pad.current;
     if (c) {
       const n = 34, g = c.getContext('2d')!, img = g.createImageData(n, n);
@@ -60,6 +65,9 @@ export function Blindfold({ figure, onAnswer }: { figure: Figure; onAnswer?: (ri
   }, [skin, sitting]);
 
   useEffect(() => { feel(finger.current); }, [feel]);
+  const target = q && 'target' in q ? q.target : '';
+  const { coach } = useStore(stage), { on } = useStore(guide);
+  const hint = useCoach(coach && !done, figure, target, finger, heard, () => setQi(0));
 
   const at = (e: React.PointerEvent): Pt => { const b = e.currentTarget.getBoundingClientRect(); return [((e.clientX - b.left) / b.width) * 200, ((e.clientY - b.top) / b.height) * 200]; };
   const submit = (p: Pt) => {
@@ -82,12 +90,15 @@ export function Blindfold({ figure, onAnswer }: { figure: Figure; onAnswer?: (ri
     <div className="blindfold">
       <div className="task">
         <p className="ask">Find the label <kbd>{code}</kbd> and follow its line to the <strong>{figure.family === 'diagram' ? figure.parts.find((p) => 'target' in q && p.id === q.target)!.name : ''}</strong>.</p>
-        <button className="quiet" onClick={toggle} aria-pressed={sound}>{sound ? 'Sound is on' : 'Turn sound on'}</button>
+        <div className="actions">
+          {(on || coach) && <button className="quiet" onClick={() => stage.set({ coach: !coach })} aria-pressed={coach}>{coach ? 'Coach is on' : 'Coach me'}</button>}
+          <button className="quiet" onClick={toggle} aria-pressed={sound}>{sound ? 'Sound is on' : 'Turn sound on'}</button>
+        </div>
       </div>
       <div className={`page ${done ? 'open' : ''}`} role="application" tabIndex={0} onKeyDown={key}
         aria-label={`Hidden tactile page. Move with the arrow keys, hold Shift to move faster, press Enter to answer. Task: find the label ${code}, then follow its line.`}
-        onPointerMove={(e) => { if (!done) feel(at(e)); }} onPointerDown={(e) => { feel(at(e)); if (e.pointerType === 'mouse') submit(at(e)); }}>
-        <canvas ref={page} className="relief" aria-hidden />
+        onPointerMove={(e) => { if (done) sheet.current?.touch(at(e)); else feel(at(e)); }} onPointerLeave={() => sheet.current?.touch(null)} onPointerDown={(e) => { feel(at(e)); if (e.pointerType === 'mouse') submit(at(e)); }}>
+        <Poly face={done ? reliefFace(figure) : NIGHT} from={done?.at ?? [100, 100]} ms={1150} engine={sheet} lamp={false} enter />
         <canvas ref={pad} className="fingertip" aria-hidden width={34} height={34} />
         {done && <span className={`pin ${done.right ? 'yes' : 'no'}`} style={{ left: `${done.at[0] / 2}%`, top: `${done.at[1] / 2}%` }} />}
         {!sitting && <span className="wait">Warming up the finger…</span>}
@@ -100,7 +111,7 @@ export function Blindfold({ figure, onAnswer }: { figure: Figure; onAnswer?: (ri
           </>
         ) : (
           <>
-            <p>{heard ? <>Under your finger: braille <kbd>{heard}</kbd></> : 'Move over the black page. Click where you think the answer is.'}</p>
+            <p>{heard ? <>Under your finger: braille <kbd>{heard}</kbd></> : 'Move over the black page. Click where you think the answer is.'}{hint && <span className="hinted">{hint}</span>}</p>
             <button className="touch-only" onClick={() => submit(finger.current)}>My finger is on it</button>
           </>
         )}

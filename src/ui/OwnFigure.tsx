@@ -3,8 +3,7 @@ import { chartFrom } from '../core/generate';
 import type { Figure } from '../core/figure';
 import { codeOf, colorAt, flood, outline, silhouette, toDiagram, type Picture, type Traced, samePart } from '../core/tracing';
 import type { Pt } from '../core/geom';
-
-const nice = (v: number) => { const e = 10 ** Math.floor(Math.log10(v)); return [1, 2, 2.5, 5, 10].map((k) => k * e).find((k) => k >= v)!; };
+import { scaleFor } from '../agent/figures';
 
 export function OwnChart({ onMake }: { onMake: (f: Figure) => void }) {
   const [title, setTitle] = useState('Books read by class 7B');
@@ -24,11 +23,7 @@ export function OwnChart({ onMake }: { onMake: (f: Figure) => void }) {
     if (bad >= 0) return setError(`Row ${bad + 1} needs a name, a comma and a number that is not negative.`);
     const top = Math.max(...bars.map((b) => b.value));
     if (!top) return setError('At least one value must be more than zero.');
-    // Axis numbers are printed as whole braille numbers.
-    let step = nice(top / 5);
-    if (step < 1) step = 1;
-    if (step % 1) step = Math.ceil(step);
-    const max = Math.max(2, Math.ceil(top / step)) * step;
+    const { step, max } = scaleFor(bars.map((b) => b.value));
     setError('');
     onMake(chartFrom(`own-${Date.now()}`, title || 'Your chart', 'Your data', bars, max, step, unit, 'dots'));
   };

@@ -4,5 +4,5 @@
     "jsx": "react-jsx", "strict": true, "noUnusedLocals": true, "noUnusedParameters": true, "resolveJsonModule": true,
     "skipLibCheck": true, "types": ["node", "vite/client"], "noEmit": true, "isolatedModules": true
   },
-  "include": ["src", "bench", "tests", "train/*.ts"]
+  "include": ["src", "shared", "server", "api", "scripts", "bench", "tests", "train/*.ts", "vite.config.ts"]
 }

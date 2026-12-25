@@ -1,85 +1,58 @@
 import { Suspense, lazy, useEffect, useMemo, useRef, useState } from 'react';
-import type { Mark, Sitting } from '../core/exam';
+import type { Mark } from '../core/exam';
+import { GALLERY } from '../core/gallery';
+import type { Pt } from '../core/geom';
+import { ROUNDS, TRIES, benchOf, exam, putOnShelf, shelf, useStore, type Sat } from './bench';
+import { Cell } from './Dots';
+import { Felt, Printed, Relief, Sheet, Spots } from './Sheets';
+import { guide } from '../agent/guide';
 import { toBrf, toPins, toStl, toSvg } from '../core/exports';
 import { keyOf, type Figure } from '../core/figure';
 import { randomFigure } from '../core/generate';
 import { lint } from '../core/lint';
-import { repair, type Round } from '../core/repair';
-import { FELT, feltImage, paint, printed, relief } from './render';
+import type { Round } from '../core/repair';
+import { FELT } from './render';
 import { OwnChart, OwnPicture } from './OwnFigure';
-import { pool } from './pool';
 import { tidy } from './words';
-import { reportHtml, right, save, type Exam } from './report';
+import { reportHtml, right, save } from './report';
 
 const Relief3D = lazy(() => import('./Relief3D'));
-export const ROUNDS = 8, TRIES = 10;
 
-interface Sat { expert: Sitting; novice: Sitting }
-/** The final exam is marked by the examiner network, which never takes part in repairs. */
-const sitBoth = async (f: Figure): Promise<Sat> => {
-  const [expert, novice] = await Promise.all([pool.sit(f, 'examiner', 'expert', 501), pool.sit(f, 'examiner', 'novice', 502)]);
-  return { expert, novice };
-};
-const exam = (s: Sat): Exam => ({ expert: s.expert.marks, novice: s.novice.marks });
-
-export function Workbench({ gallery, start }: { gallery: Figure[]; start: string }) {
-  const [figure, setFigure] = useState<Figure>(() => gallery.find((f) => f.id === start) ?? gallery[0]);
-  const [mode, setMode] = useState<'figure' | 'chart' | 'picture'>('figure');
+export function Workbench({ start }: { start: string }) {
+  const { own } = useStore(shelf);
+  const figure = GALLERY.find((f) => f.id === start) ?? own.find((f) => f.id === start) ?? GALLERY[0];
   const [seed, setSeed] = useState(1);
-  const choose = (f: Figure) => { setFigure(f); setMode('figure'); };
-  const random = () => { const family = (['diagram', 'chart', 'network'] as const)[seed % 3]; choose(randomFigure(family, 90000 + seed)); setSeed(seed + 1); };
+  const add = (f: Figure) => { putOnShelf(f, { madeBy: 'person' }); location.hash = `#/workbench/${f.id}`; };
+  const random = () => { const family = (['diagram', 'chart', 'network'] as const)[seed % 3]; add(randomFigure(family, 90000 + seed)); setSeed(seed + 1); };
+  const tile = (id: string, title: string, f?: Figure) => { const on = start === id || (figure.id === id && start !== 'data' && start !== 'picture'); return <a key={id} className={on ? 'tile on' : 'tile'} aria-current={on ? 'true' : undefined} href={`#/workbench/${id}`}><span className="thumb make" aria-hidden>{f ? <Printed figure={f} /> : <Cell ch={title[5]} />}</span>{title}</a>; };
 
   return (
     <main className="bench">
       <nav className="shelf" aria-label="Choose a figure">
-        {gallery.map((f) => <button key={f.id} className={mode === 'figure' && f.id === figure.id ? 'on' : ''} onClick={() => { choose(f); location.hash = `#/workbench/${f.id}`; }}>{f.title}</button>)}
-        <span className="rule" aria-hidden />
-        <button className={mode === 'chart' ? 'on' : ''} onClick={() => setMode('chart')}>Your data</button>
-        <button className={mode === 'picture' ? 'on' : ''} onClick={() => setMode('picture')}>Your picture</button>
-        <button onClick={random}>Surprise me</button>
+        {[...GALLERY, ...own].map((f) => tile(f.id, f.title, f))}
+        {tile('data', 'Your data')}{tile('picture', 'Your picture')}
+        <button className="tile" onClick={random}><span className="thumb make" aria-hidden><Cell ch="s" /></span>Surprise me</button>
       </nav>
-      {mode === 'chart' ? <OwnChart onMake={choose} /> : mode === 'picture' ? <OwnPicture onMake={choose} /> : <Bench key={figure.id} figure={figure} />}
+      {start === 'data' ? <OwnChart onMake={add} /> : start === 'picture' ? <OwnPicture onMake={add} /> : <Table key={figure.id} figure={figure} />}
     </main>
   );
 }
 
-function Bench({ figure }: { figure: Figure }) {
-  const [rounds, setRounds] = useState<Round[]>([]);
-  const [busy, setBusy] = useState(false);
-  const [shown, setShown] = useState<'first' | 'last'>('first');
-  const [first, setFirst] = useState<Sat | null>(null);
-  const [last, setLast] = useState<Sat | null>(null);
-  const [during, setDuring] = useState<Sat['expert'] | null>(null);
-  const [qi, setQi] = useState<number | null>(null);
-  const [who, setWho] = useState<'expert' | 'novice'>('expert');
-  const [solid, setSolid] = useState(false);
-  const live = useRef(true);
+function Table({ figure }: { figure: Figure }) {
+  const bench = benchOf(figure), { rounds, busy, shown, first, last, during, qi, turn, who, solid, spot } = useStore(bench);
+  const about = useStore(shelf).about[figure.id];
   const sheets = useRef<HTMLElement>(null);
-  // The finger moves on the sheets above, so bring them back into view.
-  const watch = (i: number) => {
-    setQi(qi === i ? null : i);
-    if (qi !== i) sheets.current?.scrollIntoView({ block: 'nearest', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
-  };
-  useEffect(() => { live.current = true; sitBoth(figure).then((s) => { if (live.current) setFirst(s); }); return () => { live.current = false; }; }, [figure]);
+  useEffect(() => { bench.read(); }, [bench]);
+  // The finger moves on the sheets above the questions, so bring them back into view.
+  useEffect(() => { if (qi !== null || spot.length) sheets.current?.scrollIntoView({ block: 'nearest', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); }, [qi, turn, spot]);
 
-  const current = busy || shown === 'last' ? (rounds[rounds.length - 1]?.figure ?? figure) : figure;
-  const sat = busy ? null : shown === 'last' ? last : first;
+  const current = bench.current, sat = bench.sat;
   const marks = sat?.[who].marks, felt = busy ? during : sat?.[who];
-  const run = async () => {
-    setBusy(true); setQi(null); setLast(null); setRounds([]); setDuring(first?.expert ?? null);
-    const list: Round[] = [];
-    let end = figure;
-    for await (const r of repair(figure, pool.judge, { rounds: ROUNDS, tries: TRIES, seed: 7 })) {
-      if (!live.current) return;
-      list.push(r); end = r.figure; setRounds([...list]);
-      if (r.kept) pool.sit(r.figure, 'examiner', 'expert', 501).then((s) => { if (live.current) setDuring(s); });
-    }
-    const s = await sitBoth(end);
-    if (!live.current) return;
-    setLast(s); setShown('last'); setBusy(false);
-  };
   const rulesBefore = useMemo(() => lint(figure).length, [figure]), rulesNow = useMemo(() => lint(current).length, [current]);
   const trouble = busy ? rounds[rounds.length - 1]?.troubles : undefined;
+  // The sheet turns over from the place that was in trouble.
+  const from = useRef<Pt>([100, 100]);
+  if (trouble?.[0]) from.current = trouble[0].at;
 
   return (
     <>
@@ -91,19 +64,19 @@ function Bench({ figure }: { figure: Figure }) {
           )}
         </div>
         <div className="actions">
-          {last && <div className="toggle" role="group" aria-label="Version"><button aria-pressed={shown === 'first'} onClick={() => { setShown('first'); setQi(null); }}>First version</button><button aria-pressed={shown === 'last'} onClick={() => { setShown('last'); setQi(null); }}>Repaired</button></div>}
-          <button className="primary" disabled={busy || !first} onClick={run}>{busy ? 'Repairing…' : last ? 'Repair again' : 'Repair by touch'}</button>
+          {last && <div className="toggle" role="group" aria-label="Version"><button aria-pressed={shown === 'first'} onClick={() => bench.show('first')}>First version</button><button aria-pressed={shown === 'last'} onClick={() => bench.show('last')}>Repaired</button></div>}
+          <button className="primary" disabled={busy || !first} onClick={() => { bench.repair(); }}><Cell ch="r" />{busy ? 'Repairing…' : last ? 'Repair again' : 'Repair by touch'}</button>
         </div>
       </header>
 
       <section className="sheets" ref={sheets}>
-        <figure><Printed figure={figure} /><figcaption>In print</figcaption></figure>
+        <figure><Sheet figure={figure}><Printed figure={figure} /><Spots figure={figure} ids={spot} /></Sheet><figcaption>In print</figcaption></figure>
         <figure>
-          {solid && !busy && qi === null ? <div className="sheet"><Suspense fallback={null}><Relief3D figure={current} /></Suspense></div> : <div className="sheet"><Relief figure={current} />{marks && qi !== null && <Path mark={marks[qi]} key={`${qi}-${shown}-${who}`} />}{trouble?.slice(0, 6).map((t, i) => <span key={i} className="ping" style={{ left: `${t.at[0] / 2}%`, top: `${t.at[1] / 2}%` }} />)}</div>}
-          <figcaption>On raised paper <button className="quiet" aria-pressed={solid} onClick={() => { setSolid(!solid); setQi(null); }}>{solid ? 'Show flat' : 'Pick it up'}</button></figcaption>
+          {solid && !busy && qi === null ? <div className="sheet"><Suspense fallback={null}><Relief3D figure={current} /></Suspense></div> : <Sheet figure={current}><Relief figure={current} live from={from.current} />{marks && qi !== null && <Path mark={marks[qi]} key={`${turn}-${shown}-${who}`} />}<Spots figure={current} ids={spot} />{trouble?.slice(0, 6).map((t, i) => <span key={i} className="ping" style={{ left: `${t.at[0] / 2}%`, top: `${t.at[1] / 2}%` }} />)}</Sheet>}
+          <figcaption>On raised paper <button className="quiet" aria-pressed={solid} onClick={() => bench.set({ solid: !solid, qi: null })}>{solid ? 'Show flat' : 'Pick it up'}</button></figcaption>
         </figure>
         <figure>
-          <div className="sheet"><Felt sitting={felt ?? undefined} />{felt?.felt.labels.map((l, i) => <span key={i} className="read" style={{ left: `${l.box.x0 / 2}%`, top: `${l.box.y1 / 2}%` }}>{l.text}</span>)}</div>
+          <Sheet figure={current}><Felt sitting={felt ?? undefined} from={from.current} />{felt?.felt.labels.map((l, i) => <span key={i} className="read" style={{ left: `${l.box.x0 / 2}%`, top: `${l.box.y1 / 2}%` }}>{l.text}</span>)}<Spots figure={current} ids={spot} /></Sheet>
           <figcaption>What the finger felt</figcaption>
         </figure>
       </section>
@@ -114,13 +87,13 @@ function Bench({ figure }: { figure: Figure }) {
       <section className="lower">
         <div className="exam">
           <div className="bar"><h2>The exam</h2>
-            <div className="toggle" role="group" aria-label="Finger"><button aria-pressed={who === 'expert'} onClick={() => setWho('expert')}>Practised finger</button><button aria-pressed={who === 'novice'} onClick={() => setWho('novice')}>Beginner</button></div>
+            <div className="toggle" role="group" aria-label="Finger"><button aria-pressed={who === 'expert'} onClick={() => bench.set({ who: 'expert' })}>Practised finger</button><button aria-pressed={who === 'novice'} onClick={() => bench.set({ who: 'novice' })}>Beginner</button></div>
           </div>
           <p className="hint">Choose a question to watch the finger look for the answer.</p>
           <ol>{figure.questions.map((q, i) => {
             const m = marks?.[i];
-            return <li key={q.id}><button className={qi === i ? 'on' : ''} disabled={!m} onClick={() => watch(i)}>
-              <span className={`mark ${m ? (m.right ? 'yes' : 'no') : ''}`}>{m ? (m.right ? 'Right' : 'Wrong') : '…'}</span><span>{q.text}</span>{m && !m.right && <em>{saidText(m)}</em>}</button></li>;
+            return <li key={q.id}><button className={qi === i ? 'on' : ''} disabled={!m} onClick={() => bench.watch(qi === i ? null : i)}>
+              <span className={`mark ${m ? (m.right ? 'yes' : 'no') : ''}`}>{m ? (m.right ? 'Right' : 'Wrong') : '…'}</span><span>{q.text}</span>{m && !m.right && <em>{saidText(m)}</em>}</button>{m && !m.right && <button className="quiet why" onClick={() => { bench.watch(i); guide.ask(`Why does the ${who === 'expert' ? 'practised finger' : 'beginner'} get this wrong: ${q.text}`); }}>Ask why</button>}</li>;
           })}</ol>
         </div>
         <div className="changes">
@@ -130,7 +103,7 @@ function Bench({ figure }: { figure: Figure }) {
           )}
           <p className="hint">Spacing rules broken (BANA): {rulesBefore} at first{current !== figure && <>, {rulesNow} now</>}.</p>
         </div>
-        {first && <Handover first={figure} last={current} before={first} after={shown === 'last' && last ? last : first} rounds={rounds} />}
+        {first && <Handover doubts={about?.doubts} first={figure} last={current} before={first} after={shown === 'last' && last ? last : first} rounds={rounds} />}
       </section>
     </>
   );
@@ -141,22 +114,6 @@ const saidText = (m: Mark) => (!m.answer.ok ? m.said : m.question.kind === 'poin
 function Busy({ rounds }: { rounds: Round[] }) {
   const r = rounds[rounds.length - 1];
   return <p>Round {Math.min(ROUNDS, (r?.round ?? 0) + 1)} of {ROUNDS} at most. {r && r.round > 0 ? tidy(r.what) : 'Feeling the first version'}…</p>;
-}
-
-function Printed({ figure }: { figure: Figure }) {
-  const c = useRef<HTMLCanvasElement>(null);
-  useEffect(() => { const draw = () => c.current && printed(c.current, figure); draw(); document.fonts?.ready.then(draw); }, [figure]);
-  return <div className="sheet"><canvas ref={c} role="img" aria-label={`${figure.title}, as printed`} /></div>;
-}
-function Relief({ figure }: { figure: Figure }) {
-  const c = useRef<HTMLCanvasElement>(null);
-  useEffect(() => { if (c.current) paint(c.current, relief(figure)); }, [figure]);
-  return <canvas ref={c} role="img" aria-label={`${figure.title}, as a tactile graphic`} />;
-}
-function Felt({ sitting }: { sitting?: Sitting }) {
-  const c = useRef<HTMLCanvasElement>(null);
-  useEffect(() => { if (c.current && sitting) paint(c.current, feltImage(sitting.felt)); }, [sitting]);
-  return <canvas ref={c} className={sitting ? '' : 'pending'} role="img" aria-label="Map of what the simulated finger felt" />;
 }
 
 /** Plays back where the finger went. */
@@ -186,7 +143,7 @@ function Path({ mark }: { mark: Mark }) {
   );
 }
 
-function Handover({ first, last, before, after, rounds }: { first: Figure; last: Figure; before: Sat; after: Sat; rounds: Round[] }) {
+function Handover({ doubts, first, last, before, after, rounds }: { doubts?: { text: string }[]; first: Figure; last: Figure; before: Sat; after: Sat; rounds: Round[] }) {
   const [name, setName] = useState('');
   const [ok, setOk] = useState(false);
   const [pins, setPins] = useState<[number, number]>([96, 40]);
@@ -204,9 +161,10 @@ function Handover({ first, last, before, after, rounds }: { first: Figure; last:
   }, [last, pins]);
   const wrong = after.expert.marks.length - right(after.expert.marks);
   return (
-    <div className="handover">
+    <div className="handover" id="sign-off">
       <h2>Hand over</h2>
       <p>{wrong ? `${wrong} ${wrong === 1 ? 'question still fails' : 'questions still fail'} by touch. Repair the graphic, or tell the student in words.` : 'Every question can be answered by touch.'} The finger cannot tell whether the science is right. You can.</p>
+      {!!doubts?.length && <div className="doubts"><p>Check these first. The AI that drew this figure is not sure they are right:</p><ul>{doubts.map((d) => <li key={d.text}>{d.text}</li>)}</ul></div>}
       <label>Your name <input value={name} onChange={(e) => setName(e.target.value)} autoComplete="off" /></label>
       <label className="check"><input type="checkbox" checked={ok} disabled={!name.trim()} onChange={(e) => setOk(e.target.checked)} /> I checked this graphic against the lesson{wrong > 0 && `, and I will explain the ${wrong === 1 ? 'failed question' : `${wrong} failed questions`} in words`}</label>
       <div className="files">

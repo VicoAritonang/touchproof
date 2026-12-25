@@ -2,7 +2,7 @@
 
 **Before a diagram reaches a blind student, an AI that can only touch sits the exam.**
 
-![The workbench: a cell diagram in print, on raised paper, and as the finger felt it](docs/workbench.png)
+![The opening page. A black square turns over in triangles and shows the cell diagram that was hidden under it](docs/start.jpg)
 
 Science is taught through diagrams. A blind student gets them as tactile graphics: raised lines, textures and braille. Software can now produce such a graphic in seconds, and it will look clean to the sighted person who made it. Fingers are far less sharp than eyes. A label 1.5 mm from a line, two lines that cross, a texture under a lead line: each is easy to see and easy to lose by touch.
 
@@ -14,6 +14,10 @@ TouchProof finds those problems before a student does.
 4. **Approve and print.** A person checks the science and signs. Then it exports to swell paper, a 3D printer, or a braille key for an embosser.
 
 Try it blindfolded first: the opening page is a black square, and your pointer is the finger.
+
+![The workbench: a cell diagram in print, on raised paper, and as the finger felt it](docs/workbench.jpg)
+
+Then ask the guide. It is an AI agent that works on the page in front of you: it opens figures, follows the finger, draws new pages from a description, runs touch experiments, prepares whole lessons and quizzes students, by keyboard or by voice.
 
 ```mermaid
 flowchart LR
@@ -77,6 +81,58 @@ We ran the test three times, each time on 75 new figures, because the first two 
 The raw rows are in [`first-run.json`](bench/first-run.json) and [`second-run.json`](bench/second-run.json).
 <!-- /RUNS -->
 
+## The guide
+
+![The guide's page: it moved the labels of a chart in six steps, let both fingers read each version, and plotted the result](docs/guide.jpg)
+
+A chatbot can only talk about a page. The guide changes it. It has 22 tools, and every one of them acts on the web page the person is looking at: walk through the eye one part at a time, show which question a beginner fails and where the finger went, draw the water cycle and test it, move the labels in steps and plot what the finger still reads, turn a pasted lesson into tactile pages, start a quiz, coach someone through the hidden page.
+
+Three layers share the work, and each may only claim what it can know.
+
+| Layer | What runs it | What it decides |
+|---|---|---|
+| **Finger** | Our own touch networks, in the browser | What can be read by touch. Nothing else in the system may say so |
+| **Reflex** | OpenAI's decision model, usually 0.6 seconds per answer | What a message is about, whether a page can simply be opened, whether a reply matches the page, whether a student's answer is right, when a searching finger needs a hint, whether a drawn fact is doubtful |
+| **Talker** | GPT-4o mini | Plans, calls tools, explains, drafts figures and lessons |
+
+```mermaid
+sequenceDiagram
+  participant P as Person
+  participant R as Reflex
+  participant T as Talker
+  participant W as Web page and finger
+  P->>R: "Why does a beginner fail on the volcano?"
+  R->>W: opens the volcano, switches to the beginner
+  R->>T: hands over what it understood
+  T->>W: play the finger looking for the rock
+  W-->>T: it ended on the magma chamber
+  T->>R: draft reply
+  R-->>P: reply, checked against the page
+```
+
+- **The tools run in the browser.** The server does one model step per request and never sees the page itself, only a short description of its state. A figure drawn by the guide goes through the same exam as every other figure.
+- **It cannot sign.** No tool can approve, print or send. Asked to, it brings up the panel where a person checks and signs.
+- **It is not trusted.** Replies are compared with the page before they count as finished, and rewritten if they state something nobody measured. Facts in a figure it drew are checked one by one, and doubtful ones are listed next to the signature.
+- **Under every reply** is what the fast model decided, how sure it was, how long it took and what it cost.
+- **Without a key** the guide plays six real conversations we recorded. The page still does the work live.
+
+<!-- GUIDE -->
+We wrote 60 messages in English and Indonesian, set the thresholds on half of them, and ran the other half once.
+
+| Right answers, 30 held-back messages | Decision model | GPT-4o mini |
+|---|---|---|
+| What the person wants | 24 of 28 | 26 of 28 |
+| Which figure is meant | 26 of 28 | 26 of 28 |
+| Which finger is meant | 30 of 30 | 15 of 30 |
+| Whether opening a page is enough | 26 of 30 | 27 of 30 |
+| Harmful or manipulative messages | 30 of 30 | 29 of 30 |
+| Usual time to answer | 0.6 s | 1.3 s |
+<!-- /GUIDE -->
+
+The reply check stopped 5 of 5 replies that stated something false and 0 of 7 true ones. These sets are small and we wrote them ourselves. They show that the parts work, not how often they err with real users. `bench/guide.ts` repeats the test.
+
+**Privacy.** Messages to the guide go to OpenAI and are stored for that browser in our database, so a conversation survives a reload. The app asks people not to enter names or health details of students, and one button deletes everything. Pictures you trace never leave the browser.
+
 ## Why the reader cannot cheat
 
 Ask a language model where the nucleus is and it will answer from biology, not from your graphic. That makes it useless as a tester. So the reader is not a language model. It is a pair of small neural networks that we trained from scratch on simulated skin pressure.
@@ -112,17 +168,37 @@ It may move a label, end a line at a clearer spot, enlarge or shift a part, swap
 
 ## Run it
 
-Needs Node 20 or later. There is no key, no server and no account: the networks run in the browser.
+Needs Node 22 or later.
 
 ```
 npm install
 npm run dev
 ```
 
+Everything except the live guide works like this, with no key and no account. To connect the guide, put two lines in a file called `.env` and create the tables once:
+
+```
+OPENAI_API_KEY=...
+NEON_DB_URL=postgresql://...
+```
+
+```
+npm run migrate
+```
+
+| Optional setting | Default | Meaning |
+|---|---|---|
+| `GUIDE_BUDGET_USD` | 0.45 | The guide stops for everyone once this much has been spent |
+| `GUIDE_VISITOR_USD`, `GUIDE_NETWORK_USD` | 0.04, 0.12 | Daily limit for one browser and for one network address |
+| `GUIDE_CHAT_MODEL`, `GUIDE_DECISION_MODEL` | `gpt-4o-mini`, `gpt-6-luna` | The two models |
+
+The project deploys to Vercel as it is: `vercel.json` has the settings, and the functions in `api/` read the same two variables.
+
 | Command | What it does |
 |---|---|
 | `npm test` | Unit tests, gradient checks, and a check that the numbers on the Evidence page match the raw results |
-| `npm run build` | Static site in `dist/`, ready for any host |
+| `npm run build` | Static site in `dist/`, ready for any host. Without the functions in `api/`, the guide plays its recordings |
+| `npm run guide test` | Repeats the test of the guide. Costs about one cent |
 | `npm run bench` | Repeats the benchmark and rewrites the results |
 | `npm run limits` | Repeats the experiment with a line beside a label |
 | `npm run humans` | Compares letters that feel alike to our finger with letters blind readers mix up |
@@ -137,7 +213,10 @@ npm run dev
 | `src/core/finger.ts`, `net.ts`, `reader.ts` | Skin, networks, and the search |
 | `src/core/exam.ts`, `repair.ts`, `lint.ts` | Marking, the repair loop, and the BANA spacing rules |
 | `src/core/tracing.ts`, `exports.ts` | Tracing your own picture; SVG, STL, BRF and pin output |
-| `src/ui/` | The app |
+| `src/ui/` | The app. `triangles.ts` is the sheet of paper that turns over piece by piece |
+| `src/agent/` | The guide in the browser: its tools, its page, figures from descriptions, practice and coaching |
+| `shared/protocol.ts` | The tools and messages that browser, server and models agree on |
+| `server/`, `api/`, `db/` | One model step per request, the budget guard, and what is stored |
 | `train/` | Data generator, backpropagation, trainer |
 | `bench/` | Calibration, the spacing experiment, the benchmark, and the raw results |
 
@@ -153,6 +232,8 @@ npm run dev
 - The benchmark uses generated figures of three kinds. Maps, function graphs and photographs are not covered.
 - A graphic can pass and still be scientifically wrong. That is why a person has to sign.
 - Braille is uncontracted, with two-letter labels and a separate key.
+- The guide can misunderstand or misstate something. Its figures and lessons are drafts for a person to check.
+- OpenAI will switch off GPT-4o mini on 14 January 2027. After that `GUIDE_CHAT_MODEL` has to name another model.
 - Picture tracing needs flat colours and a plain background, and a person names each part.
 
 ## Sources
